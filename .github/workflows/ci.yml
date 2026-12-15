@@ -1,0 +1,87 @@
+name: ci
+
+on:
+  push:
+    branches:
+      - master
+    tags:
+      - v*
+  pull_request:
+    branches:
+      - master
+
+permissions:
+  contents: write
+
+jobs:
+  gates:
+    strategy:
+      matrix:
+        platform: [ubuntu-latest]
+{% raw %}    runs-on: ${{ matrix.platform }}
+{% endraw %}    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          submodules: recursive
+{% if language == "python" %}
+      - name: Install Python + uv (pinned in .python-version)
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - name: Sync dependencies
+        run: uv sync
+{% elsif language == "typescript" %}
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - name: Install Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+{% elsif language == "go" %}
+      - name: Install Go (pinned in go.mod)
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Install govulncheck
+        run: go install golang.org/x/vuln/cmd/govulncheck@latest
+{% else %}
+      - name: Install Rust (pinned in rust-toolchain.toml)
+        run: rustup toolchain install
+      - name: Install nightly rustfmt
+        run: rustup toolchain install nightly --profile minimal --component rustfmt
+      - name: Install nextest
+        uses: taiki-e/install-action@nextest
+      - uses: Swatinem/rust-cache@v2
+{% endif %}
+      - name: Lint
+        run: make lint
+      - name: Test
+        run: make test
+      - name: Check dependencies (advisories, licenses, bans, sources)
+{% if language == "rust" %}
+        uses: EmbarkStudios/cargo-deny-action@v2
+{% else %}
+        run: make audit
+{% endif %}
+      - name: Generate a changelog
+        uses: orhun/git-cliff-action@v4
+        id: git-cliff
+{% raw %}        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          config: cliff.toml
+          args: -vv --latest --strip header
+        env:
+          OUTPUT: CHANGES.md
+      - name: Release
+        uses: softprops/action-gh-release@v3
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          body: ${{ steps.git-cliff.outputs.content }}
+{% endraw %}

@@ -1,0 +1,66 @@
+[project]
+name = "{{ project-name }}"
+version = "0.1.0"
+description = "description of the package"
+readme = "README.md"
+requires-python = ">=3.14"
+license = "MIT"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-cov>=6",
+    "hypothesis>=6.100",
+    "ruff>=0.9",
+    "mypy>=1.14",
+    "pip-audit>=2.7",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/{{ project-name | snake_case }}"]
+
+[tool.uv]
+# uv sync installs the project itself in editable mode; src layout keeps imports honest.
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E", "F", "W",      # pycodestyle / pyflakes
+    "I",                # isort
+    "UP",               # pyupgrade
+    "B",                # bugbear
+    "SIM",              # simplify
+    "S",                # bandit (security)
+    "TRY",              # exception handling
+    "PL",               # pylint
+    "RUF",              # ruff-specific
+]
+ignore = [
+    "TRY003",           # long exception messages are fine
+    "PLR0913",          # too many arguments — judge case by case
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]   # asserts allowed in tests
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+mypy_path = "src"
+packages = ["{{ project-name | snake_case }}"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.coverage.run]
+source = ["src"]

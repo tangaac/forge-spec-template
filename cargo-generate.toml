@@ -1,0 +1,11 @@
+[template]
+exclude = ["cliff.toml", ".agents/*", ".cargo/*"]
+
+[placeholders.language]
+type = "string"
+prompt = "Which language pack should be applied?"
+choices = ["python", "typescript", "go", "rust"]
+default = "python"
+
+[hooks]
+post = [".cargo/post-script.rhai"]
