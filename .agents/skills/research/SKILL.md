@@ -1,6 +1,6 @@
 ---
 name: research
-description: Vendor reference repos as git submodules under ./vendors and produce deep research memos (Clade research documents when the clade CLI is available, otherwise Markdown under ./docs/research) covering architecture, design, key data structures, and load-bearing algorithms. Use whenever the user says "do research on X", "study how Y works", "submodule this repo and look into it", "understand the design of Z before we start", "spike on …", references prior-art crates / repos that should be evaluated, or asks to refer to ./vendors before designing or implementing. Trigger even when the user does not say the word "research" if they paste GitHub URLs and ask the agent to learn from them, compare alternatives, or extract patterns.
+description: Vendor reference repos as git submodules under ./vendors and produce deep research memos under ./docs/research covering architecture, design, key data structures, and load-bearing algorithms. Use whenever the user says "do research on X", "study how Y works", "submodule this repo and look into it", "understand the design of Z before we start", "spike on …", references prior-art crates / repos that should be evaluated, or asks to refer to ./vendors before designing or implementing. Trigger even when the user does not say the word "research" if they paste GitHub URLs and ask the agent to learn from them, compare alternatives, or extract patterns.
 ---
 
 # Research
@@ -16,21 +16,11 @@ Capture prior art with rigour: vendor the upstream code, read it deeply, write a
 - The user pastes GitHub URLs and asks the agent to learn from them
 - The spec or impl skill needs prior-art before proceeding and there is no memo yet
 
-If a relevant memo already exists (Clade `research` documents, or `./docs/research/` locally), **read it first** and decide whether to update it instead of writing a new one. Do not duplicate.
-
-## Document backend
-
-Run `make doc-backend` first (see project `AGENTS.md` § Documentation):
-
-- **`clade`** — each memo is a Clade `research` document; nothing is written under `./docs/research`. Search with `clade search "<topic>" --type research` before writing; update an existing memo with `clade patch` instead of creating a duplicate. Create with `clade new research --title "Spike: <question>" --summary "<headline takeaway>" [--tag …] < memo.md` (body drafted in the scratchpad, never in the repo); the title keeps the memo kind as its prefix — `Spike:`, `Study:`, or `Survey:`. Lineage replaces `./docs/index.md`; when a memo answers another memo's open question, pass `--from <ID>`.
-- **`local`** — `./docs/research/<kind>-<slug>.md` plus `./docs/index.md`, as described below.
-- **Error** (installed but not logged in) — ask the user to run `! clade login`; do not fall back to local files.
-
-Vendoring under `./vendors` and the runnable spike artefacts are the same for both backends.
+If `./docs/research/` already contains a relevant memo, **read it first** and decide whether to update it instead of writing a new one. Do not duplicate.
 
 ## What to produce
 
-For each topic, exactly one memo — a Clade `research` document, or locally `./docs/research/<kind>-<slug>.md` plus an updated `./docs/index.md` (see § Document backend). Three memo kinds, picked by intent:
+For each topic, exactly one memo at `./docs/research/<kind>-<slug>.md` plus an updated `./docs/index.md` (or wherever the project's `AGENTS.md` says research lives). Three memo kinds, picked by intent:
 
 - **`spike-<slug>.md`** — a single, sharp, time-boxed question ("does `<library>` compose under `<platform + config>`?", "is `<feature>` reliable when `<assumption>` holds?"). Validates one assumption with a runnable artefact. ≤ 2 pages.
 - **`study-<slug>.md`** — a deep-dive into one or more vendored repos ("how `<framework>` resolves middleware per request", "how `<serde-library>` interns type metadata", "comparing how three `<parser>` libraries handle unknown input"). 3–10 pages, cites file paths and line numbers.
@@ -124,7 +114,7 @@ Client                         Runtime                       External Service
 
 5. **Write the memo** using the template below. Keep it terse: a future reader (often the spec skill) wants the **decision** and the **why**, not a tour.
 
-6. **Wire it in** — Clade: confirm the document's tags and lineage with `clade show <ID>`. Local: append the memo to `./docs/index.md` under a "Research" section (create the file if missing).
+6. **Wire it in** — append the memo to `./docs/index.md` under a "Research" section (create the file if missing). If the project's AGENTS.md says research goes elsewhere, follow AGENTS.md.
 
 ## Memo template
 
@@ -212,10 +202,10 @@ Anything that needs a follow-up spike. Each item gets a `spike-<slug>.md` filena
 
 ## Hand-off
 
-When the memo is committed (local) or created (Clade), point the user (and the next skill) to:
+When the memo is committed, point the user (and the next skill) to:
 
-- the memo path or `clade:<ID>`,
+- the memo path,
 - the upstream commit pin (for spikes/studies) or sources + date (for surveys),
 - the headline takeaway in one sentence — for a spike, the GO/NO-GO decision; for a study, the patterns adopted/avoided; for a survey, the recommended approach.
 
-The spec skill will cite this memo by path or `clade:<ID>`; the impl skill will rely on the decision / patterns.
+The spec skill will cite this memo by path; the impl skill will rely on the decision / patterns.

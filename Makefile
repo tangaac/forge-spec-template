@@ -75,16 +75,6 @@ audit:
 
 ci: lint test audit
 
-doc-backend:
-	@if command -v clade >/dev/null 2>&1 && clade auth status --json 2>/dev/null | grep -q '"origin"'; then \
-		echo clade; \
-	elif command -v clade >/dev/null 2>&1; then \
-		echo "clade is installed but not logged in: run 'clade login' (or 'clade doctor')" >&2; \
-		exit 1; \
-	else \
-		echo local; \
-	fi
-
 release:
 	@git cliff -o CHANGELOG.md
 	@git commit -a -n -m "chore(release): update CHANGELOG.md" || true
@@ -94,4 +84,4 @@ release:
 update-submodule:
 	@git submodule update --init --recursive --remote
 
-.PHONY: build check fmt lint test audit ci doc-backend release update-submodule
+.PHONY: build check fmt lint test audit ci release update-submodule
