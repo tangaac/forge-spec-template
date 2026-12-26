@@ -1,5 +1,5 @@
 [template]
-exclude = ["cliff.toml", ".agents/*", ".cargo/*"]
+exclude = ["cliff.toml", ".cargo/*"]
 
 [placeholders.language]
 type = "string"

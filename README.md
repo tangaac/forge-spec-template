@@ -23,7 +23,7 @@ $ cargo generate --git YOUR_GITHUB_USER/forge-spec-template
 ### The workflow core (language-agnostic)
 
 - `AGENTS.md` — the single source of agent instructions: completion discipline, commit hygiene,
-  documentation backend rules, scoped-verification philosophy, and the binding engineering norms
+  documentation rules, scoped-verification philosophy, and the binding engineering norms
   for your chosen language pack.
 - `.agents/skills/{spec,research,impl}` — three skills implementing the loop (read natively by
   [pi](https://github.com/earendil-works/pi) and Codex; `agents/openai.yaml` carries Codex skill UI
@@ -81,6 +81,6 @@ Have fun with this crate!
 
 ## License
 
-This project is distributed under the terms of MIT.
+This project is licensed under MIT + NO CLAUDE (`MITNC-1.0`).
 
-See [LICENSE](LICENSE.md) for details.
+See [LICENSE](LICENSE) for details.

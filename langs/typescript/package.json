@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "description of the package",
   "type": "module",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "engines": {
     "node": ">=24"
   },

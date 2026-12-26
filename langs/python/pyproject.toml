@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "description of the package"
 readme = "README.md"
 requires-python = ">=3.14"
-license = "MIT"
+license = "LicenseRef-MITNC-1.0"
 dependencies = []
 
 [dependency-groups]
